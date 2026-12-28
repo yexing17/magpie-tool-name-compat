@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { discover } from '../agents.mjs'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { setTimeout as delay } from 'node:timers/promises'
+import { agentService, discover, listenRetrying } from '../agents.mjs'
 
 const help = (name, id) => `${name}\n\n  magpie ${id}                  show its current settings\n`
 
@@ -28,4 +31,31 @@ test('empty list and a changed CLI format are distinct', async () => {
   assert.deepEqual(await discover(async () => ''), [])
   await assert.rejects(discover(async () => 'no table here'), /format/)
   await assert.rejects(discover(async cmd => cmd === 'ls' ? '  Example     —' : help('Different', 'id')), /help/)
+})
+
+test('page service binds once a previous host releases its port', async () => {
+  const blocker = createServer()
+  blocker.listen(0, '127.0.0.1')
+  await once(blocker, 'listening')
+  const port = blocker.address().port
+  const warnings = []
+  const server = listenRetrying(agentService(port, async () => []), port, {
+    retry: 25, maxRetry: 50, onError: message => warnings.push(message),
+  })
+  await delay(120)
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /in use; retrying/)
+  blocker.close()
+  await once(blocker, 'close')
+  if (!server.listening) {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('service did not retry')), 2000)
+      server.once('listening', () => { clearTimeout(timer); resolve() })
+    })
+  }
+  const response = await fetch(`http://127.0.0.1:${port}/agents`)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), [])
+  assert.equal(warnings.length, 2)
+  server.close()
 })

@@ -93,16 +93,35 @@ export function agentService(port, read = () => discover(cli, ids)) {
   })
 }
 
+export function listenRetrying(server, port, { retry = 200, maxRetry = 2000, onError = console.warn } = {}) {
+  let timer, delay = retry, warned = false
+  const listen = () => server.listen(port, loopback)
+  server.on('listening', () => {
+    if (warned) onError(`Tool Name Routing: port ${port} is free again.`)
+    warned = false
+    delay = retry
+  })
+  server.on('error', error => {
+    if (error.code === 'EADDRINUSE') {
+      // During a Magpie update the previous host may still hold the port for a moment.
+      if (!warned) onError(`Tool Name Routing: port ${port} is in use; retrying. Set a distinct agentPort for each Magpie instance.`)
+      warned = true
+      clearTimeout(timer)
+      timer = setTimeout(listen, delay)
+      delay = Math.min(delay * 2, maxRetry)
+      return
+    }
+    onError(`Tool Name Routing: agent list unavailable (${error.code || error.message})`)
+  })
+  listen()
+  return server
+}
+
 export default { server: start }
 
 async function start(_input, options) {
   const port = Number(options?.agentPort || 37541)
   if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid agentPort')
-  const server = agentService(port)
-  server.on('error', error => {
-    if (error.code === 'EADDRINUSE') console.warn(`Tool Name Routing: port ${port} is in use. Set a distinct agentPort for each Magpie instance.`)
-    else console.warn('Agent list unavailable', error.code)
-  })
-  server.listen(port, loopback)
+  listenRetrying(agentService(port), port)
   return {}
 }

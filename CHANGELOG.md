@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Retry binding the local page service when a previous Magpie plugin host still holds the port during an app update.
+- Keep the boot page retrying navigation until the service is reachable.
+
 ## 0.4.0
 
 - Choose agents from Magpie’s detected list in a bilingual, theme-aware settings page.

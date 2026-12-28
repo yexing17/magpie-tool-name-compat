@@ -1,6 +1,6 @@
 {
   "name": "magpie-tool-name-compat",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Reversible tool aliases for Magpie agents with a native settings page and redacted trace replay.",
   "repository": "github:yexing17/magpie-tool-name-compat",
