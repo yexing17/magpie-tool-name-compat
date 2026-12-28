@@ -1,0 +1,61 @@
+{
+  "name": "magpie-tool-name-compat",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Reversible tool aliases for Magpie agents with a native settings page and redacted trace replay.",
+  "repository": "github:yexing17/magpie-tool-name-compat",
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "magpie-middleware",
+    "mcp",
+    "claude-code",
+    "codex"
+  ],
+  "files": [
+    "agents.mjs",
+    "gateway.middleware.js",
+    "page",
+    "README.zh-CN.md",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:gateway": "node --test tests/gateway.integration.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "magpie": {
+    "name": "Tool Name Routing",
+    "summary": {
+      "en": "Shorten long tool names for selected agents and restore them in replies.",
+      "zh": "为选中的 Agent 缩短过长的工具名，并在响应中还原。"
+    },
+    "middleware": "./gateway.middleware.js",
+    "page": {
+      "title": "Tool Name Routing",
+      "titles": {
+        "zh": "工具名称路由"
+      },
+      "file": "page/boot.html",
+      "icon": "page/icon.svg",
+      "service": {
+        "port": 37541,
+        "option": "agentPort"
+      }
+    },
+    "options": {
+      "strategy": "legacy",
+      "agents": [
+        "claude"
+      ],
+      "max_length": 64,
+      "trace": false
+    },
+    "icon": "https://raw.githubusercontent.com/yexing17/magpie-tool-name-compat/main/page/icon.svg"
+  },
+  "main": "./agents.mjs",
+  "license": "MIT"
+}

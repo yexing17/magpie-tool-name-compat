@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tool Name Routing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="window.js"></script>
+  <script src="digest.js"></script>
+  <script src="aliases.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 data-label="title"></h1>
+      <nav class="segment" aria-label="Tool Name Routing">
+        <button data-view="settings" data-label="settings" aria-pressed="true"></button>
+        <button data-view="preview" data-label="preview" aria-pressed="false"></button>
+        <button data-view="records" data-label="records" aria-pressed="false"></button>
+      </nav>
+      <button id="language" class="link" type="button">中文</button>
+    </header>
+    <p id="notice" role="status" hidden></p>
+    <section id="settings">
+      <div class="bar">
+        <h2 data-label="agents"></h2><span id="count" aria-live="polite"></span>
+        <button id="selectAll" class="link push" data-label="selectAll" disabled></button>
+        <button id="selectNone" class="link" data-label="selectNone" disabled></button>
+        <button id="refresh" disabled>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 7a5.6 5.6 0 1 0-.9 4M13.5 3v4h-4"/></svg>
+          <span data-label="refresh"></span>
+        </button>
+      </div>
+      <p id="agentStatus" role="status"></p>
+      <div id="agents" class="group" role="group" aria-label="Agents"></div>
+      <p data-label="impact"></p>
+      <h2 data-label="rules"></h2>
+      <div class="group fields">
+        <label><span><strong data-label="strategy"></strong><small id="strategyHint"></small></span><select id="strategy"><option value="legacy" data-label="legacy"></option><option value="semantic" data-label="semantic"></option></select></label>
+        <label><span data-label="limit"></span><input id="maximum" type="number" min="16" max="256" value="64" required></label>
+        <label><span><strong data-label="logging"></strong><small data-label="safety"></small></span><input id="logging" type="checkbox" role="switch"></label>
+      </div>
+      <footer class="bar"><span id="feedback" role="status"></span><button id="reset" class="push" data-label="reset" disabled></button><button id="save" class="primary" data-label="save" disabled></button></footer>
+    </section>
+    <section id="preview" hidden>
+      <div class="bar">
+        <h2 data-label="sim"></h2>
+        <div class="segment push">
+          <button data-strategy="semantic" data-label="semantic" aria-pressed="true"></button>
+          <button data-strategy="legacy" data-label="legacy" aria-pressed="false"></button>
+        </div>
+        <label><span data-label="limit"></span> <input id="limit" type="number" min="16" max="256" value="64" required></label>
+      </div>
+      <div class="group route" aria-live="polite">
+        <div><small data-label="original"></small><code id="original"></code><b id="before"></b></div>
+        <div><small data-label="upstream"></small><code id="alias"></code><b id="after"></b></div>
+        <div><small data-label="return"></small><code id="restored"></code><b id="back"></b></div>
+      </div>
+      <p id="summary"></p>
+      <div class="workspace">
+        <div>
+          <div class="bar"><label for="names" data-label="names"></label><button id="example" class="link push" data-label="example"></button></div>
+          <textarea id="names" spellcheck="false" rows="11" maxlength="32768" aria-describedby="help"></textarea>
+          <p id="help" data-label="help"></p>
+        </div>
+        <div>
+          <div class="bar"><h2 data-label="table"></h2><input id="filter" class="push" type="search" aria-label="Filter" maxlength="256"></div>
+          <div id="mappings" class="group"></div>
+        </div>
+      </div>
+    </section>
+    <section id="records" hidden>
+      <div class="bar"><h2 data-label="records"></h2><button id="clear" class="push" data-label="clear"></button></div>
+      <p data-label="intro"></p>
+      <pre>magpie log -n 1000 | sed -n 's/^.*\[info\]: \(TNC1 .*\)$/\1/p'</pre>
+      <label for="trace" data-label="paste"></label>
+      <textarea id="trace" rows="5" maxlength="500000" spellcheck="false" placeholder="TNC1 {…}"></textarea>
+      <div class="bar"><button id="load" class="primary" data-label="load"></button><span id="total" role="status"></span></div>
+      <p data-label="partial"></p>
+      <div id="timeline" class="group"></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
